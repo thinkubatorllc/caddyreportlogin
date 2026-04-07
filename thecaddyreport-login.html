@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TheCaddyReport — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0d1210;
+  --surface:   #131a11;
+  --card:      #182016;
+  --card-hi:   #1f2d1b;
+  --border:    rgba(255,255,255,0.07);
+  --border-hi: rgba(255,255,255,0.13);
+  --green:     #4d8a28;
+  --green-hi:  #5fa32f;
+  --green-dim: rgba(77,138,40,0.15);
+  --gold:      #c8952a;
+  --gold-hi:   #e8b84b;
+  --gold-dim:  rgba(200,149,42,0.12);
+  --text:      #edeae2;
+  --text-2:    #9aa094;
+  --text-3:    #5a6357;
+  --mono:      'DM Mono', monospace;
+  --serif:     'Playfair Display', serif;
+  --sans:      'DM Sans', sans-serif;
+  --radius:    12px;
+  --radius-sm: 8px;
+}
+
+html, body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ── BACKGROUND ATMOSPHERE ── */
+.bg-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 40px 20px;
+}
+
+.bg-wrap::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 15% 50%, rgba(77,138,40,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 20%, rgba(200,149,42,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 80% at 50% 100%, rgba(77,138,40,0.1) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* subtle grain texture */
+.bg-wrap::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* ── SIDE DECORATION ── */
+.side-text {
+  position: fixed;
+  left: 48px;
+  bottom: 48px;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-size: 11px;
+  color: var(--text-3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 500;
+  z-index: 1;
+}
+
+.side-line {
+  position: fixed;
+  left: 54px;
+  top: 48px;
+  bottom: 120px;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--border-hi), transparent);
+  z-index: 1;
+}
+
+/* ── TAB SWITCHER ── */
+.tab-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  animation: fadeUp 0.4s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── LOGO AREA ── */
+.logo-area {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.logo {
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.logo span { color: var(--gold-hi); }
+
+.logo-tagline {
+  font-size: 13px;
+  color: var(--text-3);
+  margin-top: 8px;
+  letter-spacing: 0.3px;
+}
+
+/* ── AUTH TABS ── */
+.auth-tabs {
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+  margin-bottom: 24px;
+}
+
+.auth-tab {
+  flex: 1;
+  text-align: center;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-3);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s;
+}
+
+.auth-tab.active {
+  background: var(--card-hi);
+  color: var(--text);
+}
+
+/* ── FORM CARD ── */
+.form-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  display: none;
+}
+
+.form-card.active { display: block; }
+
+.form-title {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.form-sub {
+  font-size: 13px;
+  color: var(--text-3);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+/* ── FORM FIELDS ── */
+.field {
+  margin-bottom: 16px;
+}
+
+.field-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  margin-bottom: 6px;
+  display: block;
+  letter-spacing: 0.3px;
+}
+
+.field-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s;
+  appearance: none;
+}
+
+.field-input::placeholder { color: var(--text-3); }
+.field-input:focus { border-color: var(--green); }
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field-hint {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 5px;
+}
+
+/* ── SUBMIT BUTTON ── */
+.submit-btn {
+  width: 100%;
+  background: var(--green);
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+  box-shadow: 0 4px 16px rgba(77,138,40,0.3);
+  margin-top: 8px;
+}
+
+.submit-btn:hover { background: var(--green-hi); }
+
+/* ── DIVIDER ── */
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.or-line { flex: 1; height: 1px; background: var(--border); }
+.or-text { font-size: 12px; color: var(--text-3); }
+
+/* ── GUEST BUTTON ── */
+.guest-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border-hi);
+  color: var(--text-3);
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  font-family: var(--sans);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.guest-btn:hover {
+  border-color: var(--border-hi);
+  color: var(--text-2);
+  background: var(--surface);
+}
+
+/* ── FORGOT / SWITCH ── */
+.form-footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.form-link {
+  color: var(--green);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.form-link:hover { color: var(--green-hi); }
+
+/* ── ROLE SELECTOR ── */
+.role-select {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.role-option {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+
+.role-option:hover { border-color: var(--border-hi); }
+
+.role-option.selected {
+  border-color: var(--green);
+  background: var(--green-dim);
+}
+
+.role-option-icon { font-size: 20px; margin-bottom: 4px; }
+
+.role-option-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.role-option-desc {
+  font-size: 10px;
+  color: var(--text-3);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+/* ── TRUST STRIP ── */
+.trust-strip {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.trust-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.trust-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+/* ── FORGOT PASSWORD ── */
+.forgot-link {
+  font-size: 12px;
+  color: var(--text-3);
+  cursor: pointer;
+  text-align: right;
+  display: block;
+  margin-top: 4px;
+}
+
+.forgot-link:hover { color: var(--green); }
+
+/* ── SUCCESS STATE ── */
+.success-state {
+  text-align: center;
+  padding: 20px 0;
+  display: none;
+}
+
+.success-icon {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--green-dim);
+  border: 2px solid var(--green);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.success-icon svg { width: 28px; height: 28px; stroke: var(--green); }
+</style>
+</head>
+<body>
+
+<div class="bg-wrap">
+  <div class="side-line"></div>
+  <div class="side-text">TheCaddyReport · Know before you go</div>
+
+  <div class="tab-wrap">
+
+    <!-- LOGO -->
+    <div class="logo-area">
+      <div class="logo">The<span>Caddy</span>Report</div>
+      <div class="logo-tagline">Real conditions · Real golfers · Right now</div>
+    </div>
+
+    <!-- AUTH TABS -->
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('signin')">Sign in</div>
+      <div class="auth-tab" onclick="switchTab('signup')">Create account</div>
+    </div>
+
+    <!-- ── SIGN IN FORM ── -->
+    <div class="form-card active" id="form-signin">
+      <div class="form-title">Welcome back</div>
+      <div class="form-sub">Sign in to submit reports, follow courses, and check the Caddy Board.</div>
+
+      <div class="field">
+        <label class="field-label">Email address</label>
+        <input class="field-input" type="email" placeholder="you@email.com">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Password</label>
+        <input class="field-input" type="password" placeholder="Your password">
+        <span class="forgot-link" onclick="switchTab('forgot')">Forgot password?</span>
+      </div>
+
+      <button class="submit-btn" onclick="showSuccess('signin')">Sign in</button>
+
+      <div class="or-divider">
+        <div class="or-line"></div>
+        <div class="or-text">or</div>
+        <div class="or-line"></div>
+      </div>
+
+      <button class="guest-btn" onclick="switchTab('guest')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Continue as guest
+      </button>
+
+      <div class="form-footer">
+        No account yet? <span class="form-link" onclick="switchTab('signup')">Create one free</span>
+      </div>
+    </div>
+
+    <!-- ── CREATE ACCOUNT FORM ── -->
+    <div class="form-card" id="form-signup">
+      <div class="form-title">Join TheCaddyReport</div>
+      <div class="form-sub">Free to join. Help your fellow golfers know before they go.</div>
+
+      <!-- Role selector -->
+      <div style="margin-bottom:16px;">
+        <label class="field-label">I am joining as</label>
+        <div class="role-select">
+          <div class="role-option selected" onclick="selectRole(this)">
+            <div class="role-option-icon">⛳</div>
+            <div class="role-option-name">A Golfer</div>
+            <div class="role-option-desc">Submit reports, follow courses, join the community</div>
+          </div>
+          <div class="role-option" onclick="selectRole(this)">
+            <div class="role-option-icon">🏌️</div>
+            <div class="role-option-name">A Course</div>
+            <div class="role-option-desc">Claim your listing, post official updates and events</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">First name</label>
+          <input class="field-input" type="text" placeholder="First">
+        </div>
+        <div class="field">
+          <label class="field-label">Last name</label>
+          <input class="field-input" type="text" placeholder="Last">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Email address</label>
+        <input class="field-input" type="email" placeholder="you@email.com">
+      </div>
+
+      <div class="field">
+        <label class="field-label">Handicap index <span style="color:var(--text-3);font-weight:400;">(optional)</span></label>
+        <input class="field-input" type="number" placeholder="e.g. 8.4" step="0.1">
+        <div class="field-hint">Your handicap helps other golfers gauge your reports</div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Password</label>
+        <input class="field-input" type="password" placeholder="At least 8 characters">
+      </div>
+
+      <button class="submit-btn" onclick="showSuccess('signup')">Create free account</button>
+
+      <div class="or-divider">
+        <div class="or-line"></div>
+        <div class="or-text">or</div>
+        <div class="or-line"></div>
+      </div>
+
+      <button class="guest-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Continue as guest instead
+      </button>
+
+      <div class="form-footer">
+        Already have an account? <span class="form-link" onclick="switchTab('signin')">Sign in</span>
+      </div>
+    </div>
+
+    <!-- ── FORGOT PASSWORD ── -->
+    <div class="form-card" id="form-forgot">
+      <div class="form-title">Reset your password</div>
+      <div class="form-sub">Enter your email and we'll send you a reset link.</div>
+
+      <div class="field">
+        <label class="field-label">Email address</label>
+        <input class="field-input" type="email" placeholder="you@email.com">
+      </div>
+
+      <button class="submit-btn" onclick="showSuccess('forgot')">Send reset link</button>
+
+      <div class="form-footer">
+        <span class="form-link" onclick="switchTab('signin')">← Back to sign in</span>
+      </div>
+    </div>
+
+    <!-- ── GUEST LANDING ── -->
+    <div class="form-card" id="form-guest">
+      <div class="form-title">Browsing as a guest</div>
+      <div class="form-sub">You can explore courses, condition reports, and events without an account. Create a free account when you're ready to submit reports and join the community.</div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:20px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-3);font-weight:500;margin-bottom:10px;">As a guest you can</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-2);">
+            <div style="width:16px;height:16px;border-radius:50%;background:var(--green-dim);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="8" height="8" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#4d8a28" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            Browse all courses and condition reports
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-2);">
+            <div style="width:16px;height:16px;border-radius:50%;background:var(--green-dim);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="8" height="8" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#4d8a28" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            View the Events Board and Caddy Board
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-2);">
+            <div style="width:16px;height:16px;border-radius:50%;background:var(--green-dim);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="8" height="8" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#4d8a28" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            See today's condition scores for any course
+          </div>
+        </div>
+        <div style="height:1px;background:var(--border);margin:12px 0;"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-3);">
+            <div style="width:16px;height:16px;border-radius:50%;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="8" height="8" viewBox="0 0 12 12" fill="none"><path d="M3 3l6 6M9 3l-6 6" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            Submit condition reports
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-3);">
+            <div style="width:16px;height:16px;border-radius:50%;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="8" height="8" viewBox="0 0 12 12" fill="none"><path d="M3 3l6 6M9 3l-6 6" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            Follow courses or post events
+          </div>
+        </div>
+      </div>
+
+      <button class="submit-btn">Browse as guest →</button>
+
+      <div class="form-footer">
+        <span class="form-link" onclick="switchTab('signup')">Create a free account</span> · <span class="form-link" onclick="switchTab('signin')">Sign in</span>
+      </div>
+    </div>
+
+    <!-- TRUST STRIP -->
+    <div class="trust-strip">
+      <div class="trust-item"><div class="trust-dot"></div>Free to join</div>
+      <div class="trust-item"><div class="trust-dot"></div>No ads</div>
+      <div class="trust-item"><div class="trust-dot"></div>Reports never suppressed</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.form-card').forEach(f => f.classList.remove('active'));
+
+  if (tab === 'signin') {
+    document.querySelectorAll('.auth-tab')[0].classList.add('active');
+    document.getElementById('form-signin').classList.add('active');
+  } else if (tab === 'signup') {
+    document.querySelectorAll('.auth-tab')[1].classList.add('active');
+    document.getElementById('form-signup').classList.add('active');
+  } else if (tab === 'forgot') {
+    document.getElementById('form-forgot').classList.add('active');
+  } else if (tab === 'guest') {
+    document.getElementById('form-guest').classList.add('active');
+  }
+}
+
+function selectRole(el) {
+  document.querySelectorAll('.role-option').forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function showSuccess(type) {
+  const messages = {
+    signin: 'Welcome back — redirecting to your feed.',
+    signup: 'Account created — welcome to TheCaddyReport.',
+    forgot: 'Reset link sent — check your email.'
+  };
+  alert(messages[type] || 'Done');
+}
+</script>
+</body>
+</html>
